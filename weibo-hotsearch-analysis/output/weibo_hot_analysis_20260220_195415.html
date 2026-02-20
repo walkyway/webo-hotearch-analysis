@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微博热搜产品创意分析报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+        .summary-card h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5em;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+        .summary-card p {
+            color: #888;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .hot-item {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 6px solid #ddd;
+            position: relative;
+            overflow: hidden;
+        }
+        .hot-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 0 0 0 100%;
+        }
+        .hot-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        .hot-item.excellent {
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        }
+        .hot-item.excellent::after {
+            content: "🏆";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+        }
+        .hot-item.good {
+            border-left-color: #3b82f6;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+        }
+        .hot-item.normal {
+            border-left-color: #f59e0b;
+        }
+        .hot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .hot-rank {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.4em;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .hot-title {
+            flex: 1;
+            margin: 0 20px;
+        }
+        .hot-title h2 {
+            color: #333;
+            font-size: 1.6em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .hot-meta {
+            display: flex;
+            gap: 20px;
+            color: #888;
+            font-size: 0.9em;
+            flex-wrap: wrap;
+        }
+        .hot-meta span {
+            background: #f3f4f6;
+            padding: 5px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .score-badge {
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .score-excellent {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .score-good {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        .score-normal {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        .section {
+            margin: 25px 0;
+            position: relative;
+            z-index: 1;
+        }
+        .section-title {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+        }
+        .section-title::before {
+            content: "";
+            width: 5px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 12px;
+            border-radius: 3px;
+        }
+        .event-timeline {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: #495057;
+            line-height: 1.9;
+            border-left: 4px solid #667eea;
+        }
+        .product-idea {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #bae6fd;
+            position: relative;
+        }
+        .product-idea::before {
+            content: "💡";
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            font-size: 2em;
+        }
+        .product-name {
+            font-size: 1.5em;
+            color: #0284c7;
+            margin-bottom: 20px;
+            font-weight: 800;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #bae6fd;
+        }
+        .product-features {
+            margin: 20px 0;
+        }
+        .product-features ul {
+            list-style: none;
+        }
+        .product-features li {
+            margin: 12px 0;
+            padding-left: 35px;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+        .product-features li:hover {
+            transform: translateX(5px);
+        }
+        .product-features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.2em;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .target-users {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #666;
+            border-left: 4px solid #3b82f6;
+        }
+        .target-users strong {
+            color: #3b82f6;
+            font-size: 1.1em;
+        }
+        .unique-value {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            color: #92400e;
+            font-style: italic;
+            border-left: 4px solid #f59e0b;
+        }
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .score-item {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .score-item:hover {
+            transform: translateY(-3px);
+        }
+        .score-item .label {
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .score-item .value {
+            font-size: 2em;
+            font-weight: 800;
+        }
+        .score-item .value.interesting {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .score-item .value.useful {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .score-item .value.total {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 40px;
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        @media (max-width: 768px) {
+            .hot-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hot-title {
+                margin: 15px 0;
+            }
+            .score-breakdown {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 微博热搜产品创意分析报告</h1>
+            <p>生成时间：2026-02-20 19:54:15</p>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card">
+                <h3>50</h3>
+                <p>分析话题数</p>
+            </div>
+            <div class="summary-card">
+                <h3>0</h3>
+                <p>优秀创意 (>80分)</p>
+            </div>
+            <div class="summary-card">
+                <h3>50</h3>
+                <p>良好创意 (60-80分)</p>
+            </div>
+            <div class="summary-card">
+                <h3>60.0</h3>
+                <p>平均评分</p>
+            </div>
+        </div>
+
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#0</div>
+                <div class="hot-title">
+                    <h2>一载有8人汽车在贝加尔湖沉没</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 1,106,593</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">一载有8人汽车在贝加尔湖沉没 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#1</div>
+                <div class="hot-title">
+                    <h2>7名中国游客沉入贝加尔湖溺亡</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 798,951</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">7名中国游客沉入贝加尔湖溺亡 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#2</div>
+                <div class="hot-title">
+                    <h2>每一位中国冰雪健儿都闪闪发光</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 629,060</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">每一位中国冰雪健儿都闪闪发光 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#3</div>
+                <div class="hot-title">
+                    <h2>妈祖 掷圣杯</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 542,068</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">妈祖 掷圣杯 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#4</div>
+                <div class="hot-title">
+                    <h2>贝加尔湖</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 380,321</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">贝加尔湖 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#5</div>
+                <div class="hot-title">
+                    <h2>镖人票房排名第二</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 335,615</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">镖人票房排名第二 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#5</div>
+                <div class="hot-title">
+                    <h2>周口扶沟辟谣中学女生遭欺凌晕倒</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 285,963</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">周口扶沟辟谣中学女生遭欺凌晕倒 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#6</div>
+                <div class="hot-title">
+                    <h2>谷爱凌赌上职业生涯的一跳</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 271,131</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">谷爱凌赌上职业生涯的一跳 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#7</div>
+                <div class="hot-title">
+                    <h2>将门独后 天崩开局</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 262,152</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">将门独后 天崩开局 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#8</div>
+                <div class="hot-title">
+                    <h2>杨幂带火吊带条纹长裙</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 212,293</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">杨幂带火吊带条纹长裙 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#9</div>
+                <div class="hot-title">
+                    <h2>男子用AI鉴定玉石8个月收入上百万</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,988</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">男子用AI鉴定玉石8个月收入上百万 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#10</div>
+                <div class="hot-title">
+                    <h2>妈祖换人</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 8,675,998</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">妈祖换人 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#11</div>
+                <div class="hot-title">
+                    <h2>上海小孩7万多压岁钱被爸妈弄丢</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,804</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">上海小孩7万多压岁钱被爸妈弄丢 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#12</div>
+                <div class="hot-title">
+                    <h2>父亲偷拿儿子压岁钱被判返还82750元</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,710</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">父亲偷拿儿子压岁钱被判返还82750元 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#13</div>
+                <div class="hot-title">
+                    <h2>星期五练习生</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,696</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">星期五练习生 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#14</div>
+                <div class="hot-title">
+                    <h2>妈祖 耀祖</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,571</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">妈祖 耀祖 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#15</div>
+                <div class="hot-title">
+                    <h2>TF四代五练结束了</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,482</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">TF四代五练结束了 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#16</div>
+                <div class="hot-title">
+                    <h2>日本冰壶美女撞脸孙燕姿</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,420</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">日本冰壶美女撞脸孙燕姿 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#17</div>
+                <div class="hot-title">
+                    <h2>将门毒后书粉</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,263</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">将门毒后书粉 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#18</div>
+                <div class="hot-title">
+                    <h2>安踏选人眼光有多绝</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,147</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">安踏选人眼光有多绝 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#19</div>
+                <div class="hot-title">
+                    <h2>哈尔滨多景区因气温调整运营时间</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 140,045</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">哈尔滨多景区因气温调整运营时间 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#20</div>
+                <div class="hot-title">
+                    <h2>吴佳尼自曝离婚原因</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 139,969</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">吴佳尼自曝离婚原因 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#21</div>
+                <div class="hot-title">
+                    <h2>初中生扶人被索赔22万摔倒老人发声</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 139,893</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">初中生扶人被索赔22万摔倒老人发声 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#22</div>
+                <div class="hot-title">
+                    <h2>陈雪凝回应在婚礼上唱歌</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 139,783</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">陈雪凝回应在婚礼上唱歌 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#23</div>
+                <div class="hot-title">
+                    <h2>王鹤棣观众盘</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 139,680</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">王鹤棣观众盘 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#24</div>
+                <div class="hot-title">
+                    <h2>广东地震</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 139,669</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">广东地震 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#25</div>
+                <div class="hot-title">
+                    <h2>第一集就看到黄景瑜腹肌</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 139,265</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">第一集就看到黄景瑜腹肌 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#26</div>
+                <div class="hot-title">
+                    <h2>吴京 我的夫人姓谢</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 138,497</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">吴京 我的夫人姓谢 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#27</div>
+                <div class="hot-title">
+                    <h2>情绪稳定的一家人有多重要</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 133,585</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">情绪稳定的一家人有多重要 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#28</div>
+                <div class="hot-title">
+                    <h2>女子在洗浴中心浴池门口被人录像</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 133,555</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">女子在洗浴中心浴池门口被人录像 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#29</div>
+                <div class="hot-title">
+                    <h2>贝加尔湖汽车落水1名中国游客获救</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 132,586</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">贝加尔湖汽车落水1名中国游客获救 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#30</div>
+                <div class="hot-title">
+                    <h2>全世界为什么只有中国人吃炒菜</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 132,503</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">全世界为什么只有中国人吃炒菜 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#31</div>
+                <div class="hot-title">
+                    <h2>女子买20元奶茶中奖黄金约25000元</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 132,397</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">女子买20元奶茶中奖黄金约25000元 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#32</div>
+                <div class="hot-title">
+                    <h2>确实型人格</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 114,969</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">确实型人格 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#33</div>
+                <div class="hot-title">
+                    <h2>张函瑞抽抽乐</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 113,385</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">张函瑞抽抽乐 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#34</div>
+                <div class="hot-title">
+                    <h2>卖霉豆腐已经有人实操上了</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 104,102</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">卖霉豆腐已经有人实操上了 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#35</div>
+                <div class="hot-title">
+                    <h2>曝网红鹿哈师徒恋</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 102,490</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">曝网红鹿哈师徒恋 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#36</div>
+                <div class="hot-title">
+                    <h2>露上牙说话和露下牙说话的区别</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 95,357</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">露上牙说话和露下牙说话的区别 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#37</div>
+                <div class="hot-title">
+                    <h2>充电器一拔又是一年</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 94,116</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">充电器一拔又是一年 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#38</div>
+                <div class="hot-title">
+                    <h2>镖人票房</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 91,258</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">镖人票房 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#39</div>
+                <div class="hot-title">
+                    <h2>齐广璞第一跳120.80分</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 88,156</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">齐广璞第一跳120.80分 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#40</div>
+                <div class="hot-title">
+                    <h2>香港63岁男子为救猫坠亡</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 87,717</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">香港63岁男子为救猫坠亡 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#41</div>
+                <div class="hot-title">
+                    <h2>胡先煦cos胡先煦</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 86,972</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">胡先煦cos胡先煦 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#42</div>
+                <div class="hot-title">
+                    <h2>惊蛰无声</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 86,755</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">惊蛰无声 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#43</div>
+                <div class="hot-title">
+                    <h2>王腾回应换iPhone17</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 84,811</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">王腾回应换iPhone17 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#44</div>
+                <div class="hot-title">
+                    <h2>容止 谢景行</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 84,471</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">容止 谢景行 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#45</div>
+                <div class="hot-title">
+                    <h2>齐广璞王心迪晋级决赛</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 83,225</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">齐广璞王心迪晋级决赛 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#46</div>
+                <div class="hot-title">
+                    <h2>镖人</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 82,336</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">镖人 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#47</div>
+                <div class="hot-title">
+                    <h2>初一离家工作爷爷哭了孙子发声</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 77,705</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">初一离家工作爷爷哭了孙子发声 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item good">
+            <div class="hot-header">
+                <div class="hot-rank">#48</div>
+                <div class="hot-title">
+                    <h2>宁忠岩金牌含金量恐怖如斯</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 72,264</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-good">60分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">宁忠岩金牌含金量恐怖如斯 - 正在分析中</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">待分析</div>
+                    <div class='product-features'><ul><li>功能分析中</li></ul></div>
+                    <div class="target-users">
+                        <strong>👥 目标用户：</strong>待确定
+                    </div>
+                    <div class='unique-value'><strong>💎 独特价值：</strong>等待AI分析</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度 (80%)</div>
+                        <div class="value interesting">50</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度 (20%)</div>
+                        <div class="value useful">10</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        <div class="footer">
+            <p><strong>本报告由AI自动生成</strong></p>
+            <p>评分标准：有趣度80% + 有用度20%</p>
+            <p>生成时间：2026-02-20 19:54:15</p>
+        </div>
+    </div>
+</body>
+</html>

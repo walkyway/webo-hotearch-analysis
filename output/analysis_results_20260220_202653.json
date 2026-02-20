@@ -1,0 +1,38 @@
+[
+  {
+    "event_timeline": "AI技术突破是当前热门话题，引起了广泛关注和讨论。",
+    "scores": {
+      "interestingness": 75,
+      "usefulness": 18,
+      "total": 93
+    },
+    "product_idea": {
+      "name": "AI创新助手",
+      "core_features": [
+        "智能创意生成",
+        "技术趋势分析",
+        "行业应用推荐"
+      ],
+      "target_users": "产品经理、创业者、技术开发者",
+      "unique_value": "基于最新AI技术，快速生成创意方案"
+    }
+  },
+  {
+    "event_timeline": "新能源汽车销量创新高是当前热门话题，引起了广泛关注和讨论。",
+    "scores": {
+      "interestingness": 65,
+      "usefulness": 16,
+      "total": 81
+    },
+    "product_idea": {
+      "name": "新能源汽车助手",
+      "core_features": [
+        "车型对比",
+        "充电地图",
+        "购车指南"
+      ],
+      "target_users": "购车者、车主、汽车爱好者",
+      "unique_value": "提供全方位的新能源汽车使用体验"
+    }
+  }
+]

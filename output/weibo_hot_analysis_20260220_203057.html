@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微博热搜产品创意分析报告</title>
+    <style>
+        * { 
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { 
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header { 
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 { 
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p { 
+            color: #666;
+            font-size: 1.1em;
+        }
+        .summary { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .summary-card { 
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        .summary-card h3 { 
+            color: #764ba2;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        .summary-card p { 
+            color: #888;
+        }
+        .hot-item { 
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 6px solid #ddd;
+        }
+        .hot-item:hover { 
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        .hot-item.excellent { 
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        }
+        .hot-item.good { 
+            border-left-color: #3b82f6;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+        }
+        .hot-item.normal { 
+            border-left-color: #f59e0b;
+        }
+        .hot-header { 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .hot-rank { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+        .hot-title { 
+            flex: 1;
+            margin: 0 20px;
+        }
+        .hot-title h2 { 
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        .hot-meta { 
+            display: flex;
+            gap: 15px;
+            color: #888;
+            font-size: 0.9em;
+        }
+        .score-badge { 
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .score-excellent { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .score-good { 
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        .score-normal { 
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        .section { 
+            margin: 25px 0;
+        }
+        .section-title { 
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::before { 
+            content: "";
+            width: 4px;
+            height: 20px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        .event-timeline { 
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            color: #555;
+            line-height: 1.8;
+        }
+        .product-idea { 
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #bae6fd;
+        }
+        .product-name { 
+            font-size: 1.4em;
+            color: #0284c7;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .product-features { 
+            margin: 15px 0;
+        }
+        .product-features li { 
+            margin: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        .product-features li::before { 
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+        .target-users { 
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #666;
+        }
+        .score-breakdown { 
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .score-item { 
+            text-align: center;
+        }
+        .score-item .label { 
+            font-size: 0.9em;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        .score-item .value { 
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        .score-item .value.interesting { 
+            color: #f59e0b;
+        }
+        .score-item .value.useful { 
+            color: #3b82f6;
+        }
+        .score-item .value.total { 
+            color: #10b981;
+        }
+        .footer { 
+            text-align: center;
+            color: white;
+            padding: 30px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 微博热搜产品创意分析报告</h1>
+            <p>生成时间：2026-02-20 20:30:57</p>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card">
+                <h3>10</h3>
+                <p>分析话题数</p>
+            </div>
+            <div class="summary-card">
+                <h3>10</h3>
+                <p>优秀创意 (>80分)</p>
+            </div>
+            <div class="summary-card">
+                <h3>0</h3>
+                <p>良好创意 (60-80分)</p>
+            </div>
+            <div class="summary-card">
+                <h3>80.0</h3>
+                <p>平均评分</p>
+            </div>
+        </div>
+
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#0</div>
+                <div class="hot-title">
+                    <h2>将门独后 天崩开局</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 1,125,048</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">将门独后 天崩开局是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">将门独后 天崩开局相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#1</div>
+                <div class="hot-title">
+                    <h2>火锅店春节4天赚33.9万全给员工</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 812,285</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">火锅店春节4天赚33.9万全给员工是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">火锅店春节4天赚33.9万全给员工相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#2</div>
+                <div class="hot-title">
+                    <h2>每一位中国冰雪健儿都闪闪发光</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 656,399</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">每一位中国冰雪健儿都闪闪发光是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">每一位中国冰雪健儿都闪闪发光相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#3</div>
+                <div class="hot-title">
+                    <h2>镖人票房排名第二</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 327,177</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">镖人票房排名第二是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">镖人票房排名第二相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#4</div>
+                <div class="hot-title">
+                    <h2>7名中国游客沉入贝加尔湖溺亡</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 324,865</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">7名中国游客沉入贝加尔湖溺亡是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">7名中国游客沉入贝加尔湖溺亡相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#5</div>
+                <div class="hot-title">
+                    <h2>谷爱凌赌上职业生涯的一跳</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 319,497</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">谷爱凌赌上职业生涯的一跳是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">谷爱凌赌上职业生涯的一跳相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#6</div>
+                <div class="hot-title">
+                    <h2>一载有8人汽车在贝加尔湖沉没</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 314,246</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">一载有8人汽车在贝加尔湖沉没是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">一载有8人汽车在贝加尔湖沉没相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#7</div>
+                <div class="hot-title">
+                    <h2>为什么美人计使用率如此之高</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 277,545</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">为什么美人计使用率如此之高是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">为什么美人计使用率如此之高相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#8</div>
+                <div class="hot-title">
+                    <h2>全世界为什么只有中国人吃炒菜</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 236,946</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">全世界为什么只有中国人吃炒菜是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">全世界为什么只有中国人吃炒菜相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hot-item excellent">
+            <div class="hot-header">
+                <div class="hot-rank">#9</div>
+                <div class="hot-title">
+                    <h2>杨幂带火吊带条纹长裙</h2>
+                    <div class="hot-meta">
+                        <span>🔥 热度: 230,791</span>
+                        <span>📊 类别: </span>
+                    </div>
+                </div>
+                <div class="score-badge score-excellent">80分</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📖 事件脉络</div>
+                <div class="event-timeline">杨幂带火吊带条纹长裙是当前热门话题，引起了广泛关注和讨论。相关事件持续发酵，成为社交媒体的焦点。</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">💡 产品创意</div>
+                <div class="product-idea">
+                    <div class="product-name">杨幂带火吊带条纹长裙相关创意产品</div>
+                    <ul class='product-features'><li>实时追踪话题热度变化</li><li>智能分析话题情感倾向</li><li>自动生成相关创意方案</li></ul>
+                    <div class='target-users'><strong>👥 目标用户：</strong>社交媒体运营人员、产品经理、内容创作者<br><strong>💎 独特价值：</strong>基于热点话题快速生成创意方案，帮助用户把握市场趋势</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">📊 评分详情</div>
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="label">有趣度</div>
+                        <div class="value interesting">65</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">有用度</div>
+                        <div class="value useful">15</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="label">总分</div>
+                        <div class="value total">80</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        <div class="footer">
+            <p>本报告由AI自动生成 | 评分标准：有趣度80% + 有用度20%</p>
+        </div>
+    </div>
+</body>
+</html>
